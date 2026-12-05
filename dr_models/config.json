@@ -1,0 +1,12 @@
+{
+  "model_version": "ensemble-s42-v1",
+  "cutoff": 0.416,
+  "referable_grades": [
+    2,
+    3,
+    4
+  ],
+  "ensemble": "mean of softmax probabilities of the 3 models",
+  "heatmap_model": "DEP_convnext_t_s42.pt",
+  "heatmap_layer": "model.stages[3]"
+}

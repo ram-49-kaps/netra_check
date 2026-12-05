@@ -8,6 +8,24 @@ You upload one colour fundus photo and get back a referral recommendation, a ris
 > ✅ **Parity verified:** on the 5 reference images, the API matches the training notebook's fp32 outputs to within 1.5e-6.
 > That is far inside the 1e-3 tolerance, and all referral decisions match (see [Tests](#tests)).
 
+## Clone with model weights
+
+Install [Git LFS](https://git-lfs.com/) before cloning. The three model weights
+(about 526 MiB total) are tracked with Git LFS in `dr_models/`.
+
+```bash
+git lfs install
+git clone https://github.com/ram-49-kaps/netra_check.git
+cd netra_check
+git lfs pull
+```
+
+For an existing clone, run `git pull` and `git lfs pull` from the repository.
+Run `git lfs ls-files` to check the tracked models. The backend needs the actual
+weights, not the small LFS pointer files. Deployment servers and CI jobs must
+also fetch LFS files before starting the backend; mount `dr_models/` into the
+Docker container as shown below.
+
 ## Run locally
 
 ```powershell

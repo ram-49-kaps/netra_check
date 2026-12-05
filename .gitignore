@@ -5,8 +5,10 @@ __pycache__/
 !.env.example
 .venv/
 .DS_Store
-dr_models/
 dr_models.zip
 *.pt
+!dr_models/DEP_convnext_t_s42.pt
+!dr_models/DEP_resnet50_s42.pt
+!dr_models/DEP_vit_b_s42.pt
 handoff/
 dist/
