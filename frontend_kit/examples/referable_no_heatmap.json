@@ -1,0 +1,21 @@
+{
+  "http_status": 200,
+  "body": {
+    "referable": true,
+    "risk": 0.9350109063088894,
+    "cutoff": 0.416,
+    "grade_probabilities": [
+      0.0001010836810261632,
+      0.06488802284002304,
+      0.8195601304372152,
+      0.05764442371825377,
+      0.05780635215342045
+    ],
+    "predicted_grade": 2,
+    "heatmap_png_base64": null,
+    "image_quality_ok": true,
+    "warnings": [],
+    "model_version": "ensemble-s42-v1",
+    "disclaimer": "Screening aid only. Not a diagnosis."
+  }
+}

@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.venv/
+.DS_Store
+dr_models/
+dr_models.zip
+*.pt
+handoff/
+dist/

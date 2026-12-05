@@ -1,0 +1,290 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Diabetic Retinopathy Screening API",
+    "description": "Upload one colour fundus photograph; get a referral recommendation, a risk score and a GradCAM heatmap. **Screening aid only. Not a diagnosis.** Images are not stored.",
+    "version": "ensemble-s42-v1"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/predict": {
+      "post": {
+        "tags": [
+          "screening"
+        ],
+        "summary": "Predict",
+        "operationId": "predict_predict_post",
+        "parameters": [
+          {
+            "name": "heatmap",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Set false to skip GradCAM (faster).",
+              "default": true,
+              "title": "Heatmap"
+            },
+            "description": "Set false to skip GradCAM (faster)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_predict_predict_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corrupt image (`corrupt_image`) or image too small (`image_too_small`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "File over size limit (`file_too_large`) or too many pixels (`image_dimensions_too_large`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Not a JPEG/PNG (`unsupported_file_type`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing `image` field (`invalid_request`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Models not loaded yet (`not_ready`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_predict_predict_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image",
+            "description": "Colour fundus photo, JPEG or PNG, max 10 MB."
+          }
+        },
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "Body_predict_predict_post"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "unsupported_file_type"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "ok"
+            ]
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version",
+            "examples": [
+              "ensemble-s42-v1"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "model_version"
+        ],
+        "title": "HealthResponse"
+      },
+      "PredictResponse": {
+        "properties": {
+          "referable": {
+            "type": "boolean",
+            "title": "Referable",
+            "description": "True if risk >= cutoff: refer the patient to an eye doctor."
+          },
+          "risk": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk",
+            "description": "P(grade 2) + P(grade 3) + P(grade 4)."
+          },
+          "cutoff": {
+            "type": "number",
+            "title": "Cutoff",
+            "description": "Referral threshold applied to `risk`."
+          },
+          "grade_probabilities": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 5,
+            "title": "Grade Probabilities",
+            "description": "Ensemble probabilities for grades 0-4: No DR, Mild, Moderate, Severe, Proliferative."
+          },
+          "predicted_grade": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Predicted Grade",
+            "description": "argmax of grade_probabilities."
+          },
+          "heatmap_png_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heatmap Png Base64",
+            "description": "PNG (512x512), base64: GradCAM of the referral margin from ConvNeXt-Tiny (not the ensemble), jet colormap at alpha 0.45 over the cropped photo. null when heatmap=false."
+          },
+          "image_quality_ok": {
+            "type": "boolean",
+            "title": "Image Quality Ok",
+            "description": "False if the photo failed the quality check. If false, the result is NOT reliable and the UI must ask for a retake rather than show it as a finding."
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "Human-readable warnings to show the health worker."
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "examples": [
+              "Screening aid only. Not a diagnosis."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "referable",
+          "risk",
+          "cutoff",
+          "grade_probabilities",
+          "predicted_grade",
+          "heatmap_png_base64",
+          "image_quality_ok",
+          "warnings",
+          "model_version",
+          "disclaimer"
+        ],
+        "title": "PredictResponse"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "http_status": 400,
+  "body": {
+    "error": {
+      "code": "corrupt_image",
+      "message": "Image file is corrupt or truncated."
+    }
+  }
+}

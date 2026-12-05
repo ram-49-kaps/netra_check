@@ -1,0 +1,9 @@
+{
+  "http_status": 413,
+  "body": {
+    "error": {
+      "code": "file_too_large",
+      "message": "File exceeds 10 MB limit."
+    }
+  }
+}

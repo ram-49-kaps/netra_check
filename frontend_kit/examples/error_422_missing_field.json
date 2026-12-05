@@ -1,0 +1,9 @@
+{
+  "http_status": 422,
+  "body": {
+    "error": {
+      "code": "invalid_request",
+      "message": "body.image: Field required"
+    }
+  }
+}
